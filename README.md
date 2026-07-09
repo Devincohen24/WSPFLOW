@@ -30,12 +30,26 @@ npm install
 npm run dev
 ```
 
-Optional real backends for the Python sidecar:
+Real backends for the Python sidecar (the app runs `python -m murmur`, so you
+only need the libraries installed — the package itself does not need building):
 
 ```bash
-pip install -e 'sidecar[audio,whisper,llm]'
+pip install numpy sounddevice faster-whisper anthropic
 export ANTHROPIC_API_KEY=...   # enables the Claude cleanup pass
 ```
+
+Point the app at the interpreter that has these (especially with a venv):
+
+```bash
+# macOS/Linux
+export MURMUR_PYTHON="$(which python)"
+# Windows PowerShell
+$env:MURMUR_PYTHON = "C:\path\to\.venv\Scripts\python.exe"
+```
+
+Or, equivalently, install via the sidecar's extras from the repo root:
+`pip install -e "./sidecar[audio,whisper,llm]"` (run it from the repo root, not
+your home folder, so the `./sidecar` path resolves).
 
 Without a microphone or API key, Murmur falls back to mock STT and a rule-based
 cleaner so the full flow still runs.

@@ -63,11 +63,21 @@ npm run test:sidecar
 npm run package      # electron-builder
 ```
 
-The sidecar needs Python 3.10+. Optional extras enable the real backends:
-`pip install -e 'sidecar[audio,whisper,llm]'` (sounddevice, faster-whisper,
-anthropic). Set `ANTHROPIC_API_KEY` to enable the Claude cleanup pass; without
-it (or without a mic) the app degrades to a rule-based cleaner + mock STT so the
-full pipeline still runs.
+The sidecar needs Python 3.10+. Install the runtime libraries into the
+interpreter the app spawns (`python -m murmur` — the package itself does not
+need installing):
+
+```bash
+pip install numpy sounddevice faster-whisper anthropic
+# or from the repo root: pip install -e "./sidecar[audio,whisper,llm]"
+```
+
+Set `MURMUR_PYTHON` to that interpreter (e.g. a venv's python) so the spawned
+process finds the deps. Set `ANTHROPIC_API_KEY` to enable the Claude cleanup
+pass. Without the API key the app degrades to a rule-based cleaner; the `mock`
+STT backend (Settings) returns a fixed placeholder for demos. The real STT
+backend never fabricates a transcript — it stays silent on silence and errors
+clearly if faster-whisper is missing.
 
 ## Cleanup model
 
