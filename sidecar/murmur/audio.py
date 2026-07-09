@@ -7,6 +7,7 @@ rest of the pipeline stays exercisable.
 """
 from __future__ import annotations
 
+import sys
 import threading
 import time
 from typing import Callable, Optional
@@ -15,6 +16,10 @@ import numpy as np
 
 SAMPLE_RATE = 16000
 AMPLITUDE_INTERVAL_S = 0.05
+
+
+def _log(msg: str) -> None:
+    print(f"[audio] {msg}", file=sys.stderr, flush=True)
 
 
 class Recorder:
@@ -40,7 +45,8 @@ class Recorder:
     def _start_sounddevice(self) -> bool:
         try:
             import sounddevice as sd  # type: ignore
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            _log(f"'sounddevice' unavailable ({exc}); no real mic capture")
             return False
         try:
 
@@ -60,13 +66,16 @@ class Recorder:
             )
             self._stream.start()
             self.backend = "sounddevice"
+            _log("capturing from microphone via sounddevice")
             return True
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            _log(f"could not open input stream ({exc}); is a microphone connected?")
             self._stream = None
             return False
 
     def _start_synthetic(self) -> None:
         self.backend = "synthetic"
+        _log("using synthetic recorder (waveform animates but no audio is captured)")
 
         def run() -> None:
             phase = 0.0
